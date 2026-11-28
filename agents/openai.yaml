@@ -1,0 +1,4 @@
+interface:
+  display_name: "原长原速中文配音"
+  short_description: "给外语视频链接，用 Colab 生成原长原速的中文配音与同步字幕"
+  default_prompt: "用 $fixed-duration-dubbing 把我给的视频链接做成原长原速的中文配音视频，字幕和配音用同一份短稿。"

@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+job/
+jobs/
+*.mp4
+*.m4a
+*.wav
+*.flac
+*.tgz
+*.log
