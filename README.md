@@ -1,35 +1,63 @@
-# Video Dub ZH（外语视频原声克隆中配）
+# Video Dub ZH
 
-一个用于外语口播/教程视频原声克隆中配与同步字幕的 Agent Skill（支持 YouTube 等可下载视频链接及本地视频）。
+> **给 AI 一个外语视频链接，直接输出“原主播声线 + 现场环境音 + 原速对齐”的中文配音成片。**
+>
+> 没有独立显卡也能跑——自动调用 Google Colab GPU（如果你订阅了 Gemini / Google AI Pro 会员，每月自带的 Colab 计算单元正好派上用场），跑完自动关机释放算力。
 
-Agent 会自动完成人声与环境音分离、转写、按原片时间轴压缩改写中文短稿、克隆原主播音色合成中文配音并混回环境音，全程**保持原片倍速与帧时长不变**，最终在本地输出带中文字幕的 MP4 成片、可编辑 SRT 字幕及短稿。
+## 为什么做这个 Skill？
 
-**适用场景**：
+给外语视频加中文字幕已经很简单，真正难的是**配音像本人、听着不赶拍、音画不错位**。这个 Agent Skill 把一套反复踩坑打磨出来的配音流程打包成了自动化工作流：
 
-- 给外语口播/教程视频制作原声克隆中文配音与同步字幕（熟肉）
-- 返工修复已有中配的语速赶读、断句卡顿、字幕与声音不同步问题
-- 默认通过 Colab GPU（`google-colab-cli`）自动化执行，下载产物后自动释放算力会话
+- **像原主播，不像播音腔**：先用 Demucs 分离出干净干声作为参考音，再用 Qwen3-TTS 克隆原主播声线；同时把原片的环境音（白板声、拍手声、BGM）混回配音底层，听感自然不发干。
+- **不赶读，也不强行慢放画面**：很多配音工具遇到长句要么把语速拉到像“赶火车”，要么把画面拉慢变慢动作。这里**死守原片 1.0x 倍速与总时长**，自动把偏长的中文台词按原意改短并局部重配，直到每一句都稳稳落进原时间窗。
+- **声音和字幕严丝合缝**：中文配音与烧录字幕共用同一份时间码短稿，彻底告别“嘴里念一套、屏幕上写另一套”的割裂感。
+- **全自动调用云端 GPU**：通过 Google 官方 `google-colab-cli` 自动建机、上传、转写、克隆配音、拉回成品并停机，全程不用手点 Colab 网页。
 
-## 安装
+## 它会自动帮你做什么？
 
-将本仓库克隆到你的 Agent Skills 目录（例如 `~/.agents/skills/video-dub-zh`、`~/.claude/skills/video-dub-zh` 或 `~/.codex/skills/video-dub-zh`），然后开启新会话即可。
+你只需要给一个视频链接（或本地视频文件），Agent 会按以下流程自动跑完全程：
 
-以 PowerShell 安装到 `~/.agents/skills/video-dub-zh` 为例：
+1. **下载与准备**：拉取原视频与音轨，在 Colab GPU 上分离人声/环境音并完成逐词转写。
+2. **写短稿 & 克隆配音**：按原意写出能在对应时间窗内自然读完的中文短稿，用原主播声纹逐句合成。
+3. **自动体检与返工**：检测赶读、异常复读和碎停顿，自动压缩超长句并局部重配。
+4. **混音导出**：混回原视频环境音、逐帧校验音画时长，最终在本地交付 **带中文字幕的 MP4 成片**、**可编辑 SRT 字幕** 与 **中文短稿**。
+
+## 快速安装
+
+把本仓库克隆到你的 Agent Skills 目录（例如 `~/.agents/skills/video-dub-zh`、`~/.claude/skills/video-dub-zh` 或 `~/.codex/skills/video-dub-zh`），重启会话即可使用。
+
+以 PowerShell 为例：
 
 ```powershell
 git clone https://github.com/linshu618/video-dub-zh.git (Join-Path $env:USERPROFILE '.agents/skills/video-dub-zh')
 ```
 
-本机需要 Python 3.12 或更新版本、yt-dlp、FFmpeg 和 FFprobe、NumPy、SoundFile 与中文字体。Colab 路径需要已登录的 `google-colab-cli` 和可用 GPU。可执行步骤见 [从链接到成片](references/link-to-dub.md)。
+### 环境准备
 
-## 使用
+- **本地环境**：Python 3.12+、`yt-dlp`、`FFmpeg` / `FFprobe`、Python 依赖 `numpy` 与 `soundfile`（以及系统可用中文字体）
+- **云端算力**：安装并登录 Google 官方 [`google-colab-cli`](https://github.com/googlecolab/google-colab-cli)，运行 `colab usage` 确认账号已连通即可
 
-`用 video-dub-zh 把这个链接做成原声克隆中文配音，字幕和配音用同一份短稿：<视频链接>`
+## 使用方式
 
-先验证源链接可以下载。遇到文字太长的片段，Agent 按原意缩写和重配。导出会校验视频帧显示时间和音视频轨长度。口型重绘可以作为独立步骤。
+装好之后，直接在对话里发一句话就行：
 
-已使用实际 YouTube 链接的开头 11 秒验证下载、Colab 转写与合成、局部重配、字幕烧录和逐帧时长校验。
+```text
+用 video-dub-zh 把这个外语视频做成原声中文配音，字幕和配音用同一份短稿：<视频链接>
+```
+
+也可以用来返工修复已有配音：
+
+```text
+用 video-dub-zh 帮我检查并重配这个视频，把语速太快、断句卡顿和字幕不同步的地方修好。
+```
+
+> **提示**：默认最适合**单人主讲的外语口播、教程、演讲类视频**；如果还需要对正脸画面做口型重绘，可作为独立步骤额外执行。
+
+## 更多细节
+
+- 端到端执行步骤：[从链接到成片](references/link-to-dub.md)
+- 排错、改稿与验收标准：[实现与验收](references/workflow.md)
 
 ## 许可证
 
-本仓库的 Skill 和脚本采用 [MIT 许可证](LICENSE)。所用工具与模型适用各自的许可证。
+本仓库的 Skill 说明与脚本采用 [MIT 许可证](LICENSE)。所调用的开源模型与第三方工具适用各自的许可证。
