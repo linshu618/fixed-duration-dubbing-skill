@@ -14,7 +14,7 @@
 
 ```powershell
 $skillRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-$scripts = Join-Path $skillRoot 'skills/fixed-duration-dubbing/scripts'
+$scripts = Join-Path $skillRoot 'skills/video-dub-zh/scripts'
 $job = 'E:/projects/dub-job'
 $url = '<用户给的视频链接>'
 python -X utf8 "$scripts/link_dub.py" fetch $url $job

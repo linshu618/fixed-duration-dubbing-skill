@@ -1,9 +1,9 @@
 ---
-name: fixed-duration-dubbing
-description: 从 YouTube 或其他可下载的外语视频链接生成原长原速中文配音和字幕。使用 Colab GPU 分离原声、转写和合成中文，适用于只给链接就要中文配音成片，以及已有中配赶读、断句卡顿、字幕不同步的返工。
+name: video-dub-zh
+description: 将外语口播/教程视频（YouTube 链接或本地视频）制作成原声克隆的中文配音与字幕成片。自动完成人声分离、转写、按原片时间轴压缩改写中文短稿、声音克隆合成与环境音混回，保持原片倍速与帧时长不变。适用于“给外语视频做中文配音/熟肉”、“克隆原主播声音说中文”，以及修复已有中配的赶读、卡顿和音画不同步。支持通过 Colab GPU 自动化执行。(Voice-cloned Chinese dubbing and synced subtitles for foreign videos at original speed/duration.)
 ---
 
-# 原长原速中文配音
+# 外语视频原声克隆中配（原速对齐）
 
 把原片的时间轴当作交付约束。按原意写出自然、能在窗口里读完的中文，再合成配音并制作对应字幕。默认保留画面动作速度、每帧显示时间和文件总时长。
 
