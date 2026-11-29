@@ -8,7 +8,7 @@
 
 ```powershell
 $codexRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-git clone https://github.com/linshu618/fixed-duration-dubbing-skill.git (Join-Path $codexRoot 'skills/video-dub-zh')
+git clone https://github.com/linshu618/video-dub-zh.git (Join-Path $codexRoot 'skills/video-dub-zh')
 ```
 
 默认安装目录是用户主目录下的 `.codex/skills/video-dub-zh`。
