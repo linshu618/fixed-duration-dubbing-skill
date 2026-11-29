@@ -13,8 +13,8 @@
 示例命令使用 PowerShell。把 `$scripts` 指到当前 Skill 的 scripts 目录。
 
 ```powershell
-$skillRoot = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-$scripts = Join-Path $skillRoot 'skills/video-dub-zh/scripts'
+# 替换为本 Skill 实际安装目录（例如 ~/.agents/skills/video-dub-zh）
+$scripts = Join-Path $env:USERPROFILE '.agents/skills/video-dub-zh/scripts'
 $job = 'E:/projects/dub-job'
 $url = '<用户给的视频链接>'
 python -X utf8 "$scripts/link_dub.py" fetch $url $job
